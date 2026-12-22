@@ -40,10 +40,10 @@ public class BroadcastReceiver extends android.content.BroadcastReceiver {
                 break;
 
             // Control snapclient service via broadcast intents
-            case "de.badaix.snapcast.START_SERVICE":
+            case "com.kodim.audio.START_SERVICE":
                 startService(context, SnapclientService.ACTION_START);
                 break;
-            case "de.badaix.snapcast.STOP_SERVICE":
+            case "com.kodim.audio.STOP_SERVICE":
                 startService(context, SnapclientService.ACTION_STOP);
                 break;
         }

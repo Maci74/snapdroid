@@ -1,5 +1,5 @@
 <resources>
-    <string name="app_name">Snapcast</string>
+    <string name="app_name">KodiM Audio</string>
     <string name="ticker_text">Snapclient gestartet</string>
     <string name="notification_title">Snapclient</string>
     <string name="notification_text">Snapclient läuft…</string>

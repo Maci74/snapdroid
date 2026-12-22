@@ -1,5 +1,5 @@
 <resources>
-    <string name="app_name">Snapcast</string>
+    <string name="app_name">KodiM Audio</string>
     <string name="ticker_text">Snapclient started</string>
     <string name="notification_title">Snapclient</string>
     <string name="notification_text">Snapclient is running…</string>
@@ -51,5 +51,16 @@
     <string name="resample_audio">resample audio stream</string>
     <string name="auto_start">Auto start Snapclient</string>
     <string name="connect">Connect</string>
+    <string name="server_name">Server name</string>
+    <string name="audio_disconnected">Disconnected</string>
+    <string name="audio_muted">Muted</string>
+    <string name="audio_unmuted">Audio active</string>
+    <string name="client_not_connected">Local Snapcast client not connected</string>
+    <string name="rename_client">Rename client</string>
+    <string name="mute_button_description">Mute or unmute local client</string>
+    <string name="settings_button_description">Server settings</string>
+    <string name="rename_button_description">Rename local client</string>
+    <string name="invalid_server_settings">Enter a server name, host, and valid ports.</string>
+    <string name="notification_permission_denied">Notifications are disabled.</string>
 </resources>
 

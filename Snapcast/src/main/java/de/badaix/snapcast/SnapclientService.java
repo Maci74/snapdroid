@@ -63,9 +63,9 @@ public class SnapclientService extends Service {
     public static final String EXTRA_PORT = "EXTRA_PORT";
     public static final String ACTION_START = "ACTION_START";
     public static final String ACTION_STOP = "ACTION_STOP";
-    public static final String NOTIFICATION_CHANNEL_ID = "de.badaix.snapcast.snapclientservice.defaultchannel";
+    public static final String NOTIFICATION_CHANNEL_ID = "com.kodim.audio.snapclientservice.defaultchannel";
 
-    private static final String PREF_UNIQUE_ID = "PREF_UNIQUE_ID";
+    private static final String PREF_UNIQUE_ID = "casacandy_audio_host_id";
     private static String uniqueID = null;
 
     private final IBinder mBinder = new LocalBinder();
@@ -192,7 +192,7 @@ public class SnapclientService extends Service {
                     PREF_UNIQUE_ID, Context.MODE_PRIVATE);
             uniqueID = sharedPrefs.getString(PREF_UNIQUE_ID, null);
             if (uniqueID == null) {
-                uniqueID = UUID.randomUUID().toString();
+                uniqueID = "com.kodim.audio:" + UUID.randomUUID();
                 SharedPreferences.Editor editor = sharedPrefs.edit();
                 editor.putString(PREF_UNIQUE_ID, uniqueID);
                 editor.commit();

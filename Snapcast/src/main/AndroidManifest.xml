@@ -43,8 +43,8 @@
             android:exported="true">
             <intent-filter>
                 <action android:name="android.intent.action.BOOT_COMPLETED" />
-                <action android:name="de.badaix.snapcast.START_SERVICE" />
-                <action android:name="de.badaix.snapcast.STOP_SERVICE" />
+                <action android:name="com.kodim.audio.START_SERVICE" />
+                <action android:name="com.kodim.audio.STOP_SERVICE" />
             </intent-filter>
         </receiver>
 

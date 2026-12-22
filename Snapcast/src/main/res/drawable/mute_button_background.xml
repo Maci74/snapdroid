@@ -1,0 +1,9 @@
+<!--
+  This file is part of snapcast.
+  Copyright (C) 2014-2018 Johannes Pohl
+  Licensed under the GNU General Public License, version 3 or later.
+-->
+<shape xmlns:android="http://schemas.android.com/apk/res/android"
+    android:shape="oval">
+    <solid android:color="@color/kodim_button_inactive" />
+</shape>
