@@ -2,10 +2,10 @@
 
 ## Ambito
 
-Analisi del fork `Maci74/snapdroid`, ramo `develop`, versione applicazione
-`0.29.0.0`, e del submodule Snapcast fissato alla versione `0.29.0`.
-Questa fase è solo documentale: non modifica motore audio, UI, configurazione
-di build o dipendenze. L'indirizzo del server di riferimento non è incluso.
+Analisi e personalizzazione del fork `Maci74/snapdroid` per CasaCandy Audio
+0.2.0; il submodule Snapcast resta fissato alla versione `0.29.0`. Il package
+Android indipendente è `com.kodim.audio`; il namespace del codice sorgente
+resta `de.badaix.snapcast`. L'indirizzo del server di riferimento non è incluso.
 
 ## Architettura attuale
 
@@ -48,14 +48,16 @@ stream e la porta JSON-RPC è assunta pari a stream + 1. `RemoteControl` mantien
 la connessione di controllo TCP e richiede lo stato completo con
 `Server.GetStatus`.
 
-`SnapclientService.getUniqueId()` crea un UUID e lo salva nelle preferenze
-private `PREF_UNIQUE_ID`. Lo stesso valore viene passato al player con
-`--hostID`. Nello stato server il modello `Client` legge l'id JSON come `id`
-(con `host.mac` come fallback per dati precedenti). Questo fornisce il criterio
-per riconoscere il client installato localmente confrontando l'UUID salvato con
-`Client.getId()`. **L'app upstream non esegue attualmente tale confronto**:
-mostra i client di tutti i gruppi senza isolare quello del telefono. Cancellare
-i dati dell'app genera un nuovo UUID.
+`SnapclientService.getUniqueId()` genera e persiste un ID host con prefisso
+`com.kodim.audio:` e UUID casuale, passato al player con `--hostID`. Il prefisso
+separa l'identità Snapcast di CasaCandy dagli UUID non prefissati generati
+dall'app originale; il server accetta `hostID` come stringa. Il nuovo
+`applicationId` crea inoltre uno spazio preferenze Android distinto. Nello
+stato server il modello `Client` legge l'id JSON come `id` (con `host.mac` come
+fallback per dati precedenti). Questo fornisce il criterio per riconoscere il
+client installato localmente confrontando l'ID persistito con `Client.getId()`.
+**L'app upstream non esegue attualmente tale confronto**: mostra i client di
+tutti i gruppi senza isolare quello del telefono.
 
 ### Mute / unmute
 
@@ -78,15 +80,18 @@ Configurazione rilevata:
 - Gradle wrapper `8.4`, Android Gradle Plugin `8.3.1`, Java source/target 17.
 - `compileSdk 35`, `targetSdk 35`, `minSdk 21`, Build Tools `35.0.0`,
   NDK `27.0.12077973`, CMake `3.22.1`.
+- `applicationId` `com.kodim.audio`, `versionName` `0.2.0`; il namespace
+  Java/Kotlin resta `de.badaix.snapcast` per limitare l'ambito della migrazione.
 - La build nativa usa il submodule Snapcast e produce `libsnapclient.so` per
   `armeabi-v7a`, `arm64-v8a`, `x86` e `x86_64`; il server e i test C++ sono
   disabilitati per l'app Android.
 - Le dipendenze native sono Oboe, Boost, FLAC, Ogg, Opus, soxr, Tremor e
   Vorbis. `Snapcast/libs/readme.txt` documenta gli AAR locali e il feed GitHub
   Packages. Il workflow `.github/workflows/ci.yml` scarica gli AAR della
-  release `v0.29.0` e compila con Java 17. Ogni esecuzione archivia anche
-  l'APK debug, firmato automaticamente con la chiave debug standard Android,
-  come artifact Actions `snapdroid-debug-<commit>` per 14 giorni.
+  release `v0.29.0` e compila con Java 17. Ogni esecuzione archivia l'APK
+  `CasaCandy-Audio-0.2.0-debug.apk`, firmato automaticamente con la chiave
+  debug standard Android, come artifact Actions `CasaCandy-Audio-0.2.0-debug`
+  per 14 giorni.
 
 La verifica locale ha inizializzato correttamente il submodule al commit
 `208066e5bb3f77482a62301283a8075912a7e22c`, ma `./gradlew build` non ha
@@ -119,6 +124,9 @@ audio richiedono verifica pratica.
 
 - Conservare `SnapclientService`, il submodule Snapcast e i backend Oboe /
   OpenSL ES, senza sostituire il trasporto stream o la sincronizzazione.
+- L'application ID distinto consente l'installazione parallela all'app
+  upstream; l'host ID con prefisso dedicato evita che i due client Snapcast
+  condividano un'identità sul server.
 - Riutilizzare JSON-RPC Snapcast e il suo stato client; nessuna nuova
   dipendenza o API non nativa è necessaria per il mute.
 - Risolvere esplicitamente il client locale tramite `hostID`/id server prima
