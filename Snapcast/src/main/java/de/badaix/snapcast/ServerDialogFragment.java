@@ -18,173 +18,96 @@
 
 package de.badaix.snapcast;
 
-import android.app.Activity;
 import android.app.Dialog;
-import android.content.Context;
-import android.content.DialogInterface;
-import android.net.nsd.NsdServiceInfo;
 import android.os.Bundle;
-import android.util.Log;
+import android.text.TextUtils;
 import android.view.LayoutInflater;
 import android.view.View;
-import android.widget.ArrayAdapter;
-import android.widget.Button;
 import android.widget.CheckBox;
 import android.widget.EditText;
-import android.widget.Spinner;
+import android.widget.Toast;
 
 import androidx.appcompat.app.AlertDialog;
 import androidx.fragment.app.DialogFragment;
 
-import de.badaix.snapcast.utils.NsdHelper;
-import de.badaix.snapcast.utils.Settings;
+public class ServerDialogFragment extends DialogFragment {
 
-/**
- * Created by johannes on 21.02.16.
- */
-public class ServerDialogFragment extends DialogFragment implements View.OnClickListener {
-
-    private static final String TAG = "ServerDialog";
-    private Button btnScan;
+    private EditText editServerName;
     private EditText editHost;
     private EditText editStreamPort;
     private EditText editControlPort;
     private CheckBox checkBoxAutoStart;
-    private CheckBox checkBoxResample;
-    private Spinner spinnerAudioEngine;
+    private String serverName = "KodiM";
     private String host = "";
     private int streamPort = 1704;
     private int controlPort = 1705;
-    private boolean autoStart = false;
-    private ServerDialogListener listener = null;
+    private boolean autoStart;
+    private ServerDialogListener listener;
 
     public void setListener(ServerDialogListener listener) {
         this.listener = listener;
     }
 
+    public void setSettings(String serverName, String host, int streamPort, int controlPort, boolean autoStart) {
+        this.serverName = serverName;
+        this.host = host;
+        this.streamPort = streamPort;
+        this.controlPort = controlPort;
+        this.autoStart = autoStart;
+    }
+
     @Override
     public Dialog onCreateDialog(Bundle savedInstanceState) {
-        Log.d(TAG, "onCreateDialog");
-        AlertDialog.Builder builder = new AlertDialog.Builder(getActivity());
-        // Get the layout inflater
-        LayoutInflater inflater = getActivity().getLayoutInflater();
-        // Inflate and set the layout for the dialog
-        // Pass null as the parent view because its going in the dialog layout
-        View view = inflater.inflate(R.layout.dialog_server, null);
-        btnScan = view.findViewById(R.id.btn_scan);
-        btnScan.setOnClickListener(this);
-
+        View view = LayoutInflater.from(requireContext()).inflate(R.layout.dialog_server, null);
+        editServerName = view.findViewById(R.id.server_name);
         editHost = view.findViewById(R.id.host);
         editStreamPort = view.findViewById(R.id.stream_port);
         editControlPort = view.findViewById(R.id.control_port);
         checkBoxAutoStart = view.findViewById(R.id.checkBoxAutoStart);
 
-        spinnerAudioEngine = view.findViewById(R.id.audio_engine);
-        ArrayAdapter<CharSequence> adapter = ArrayAdapter.createFromResource(getContext(),
-                R.array.audio_engine_array, android.R.layout.simple_spinner_item);
-        adapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
-        spinnerAudioEngine.setAdapter(adapter);
-        checkBoxResample = view.findViewById(R.id.checkBoxResample);
+        editServerName.setText(serverName);
+        editHost.setText(host);
+        editStreamPort.setText(Integer.toString(streamPort));
+        editControlPort.setText(Integer.toString(controlPort));
+        checkBoxAutoStart.setChecked(autoStart);
 
-        update();
-
-        builder.setView(view)
-                // Add action buttons
-                .setPositiveButton(android.R.string.ok, new DialogInterface.OnClickListener() {
-                    @Override
-                    public void onClick(DialogInterface dialog, int id) {
-                        // sign in the user ...
-                        host = editHost.getText().toString();
-                        try {
-                            streamPort = Integer.parseInt(editStreamPort.getText().toString());
-                            controlPort = Integer.parseInt(editControlPort.getText().toString());
-                        } catch (NumberFormatException e) {
-                            e.printStackTrace();
-                        }
-                        if (listener != null) {
-                            listener.onHostChanged(host, streamPort, controlPort);
-                            listener.onAutoStartChanged(checkBoxAutoStart.isChecked());
-                        }
-                        Settings.getInstance(getContext()).setAudioEngine(spinnerAudioEngine.getSelectedItem().toString(), checkBoxResample.isChecked());
-                    }
-                })
-                .setNegativeButton(android.R.string.cancel, new DialogInterface.OnClickListener() {
-                    public void onClick(DialogInterface dialog, int id) {
-                        ServerDialogFragment.this.getDialog().cancel();
-                    }
-                })
+        AlertDialog dialog = new AlertDialog.Builder(requireContext())
                 .setTitle(R.string.settings)
-                .setCancelable(false);
-        return builder.create();
+                .setView(view)
+                .setNegativeButton(android.R.string.cancel, null)
+                .setPositiveButton(android.R.string.ok, null)
+                .create();
+        dialog.setOnShowListener(ignored -> dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(button -> saveSettings(dialog)));
+        return dialog;
     }
 
-    @Override
-    public void onClick(View v) {
-        NsdHelper.getInstance(getContext()).startListening("_snapcast._tcp.", "Snapcast", new NsdHelper.NsdHelperListener() {
-            @Override
-            public void onResolved(NsdHelper nsdHelper, NsdServiceInfo serviceInfo) {
-                Log.d(TAG, "onResolved: " + serviceInfo.getHost().getCanonicalHostName());
-                setHost(serviceInfo.getHost().getCanonicalHostName(), serviceInfo.getPort(), serviceInfo.getPort() + 1);
-            }
-        });
-    }
-
-    @Override
-    public void onAttach(Context context) {
-        super.onAttach(context);
-        Log.d(TAG, "onAttach");
-
-        if (context instanceof Activity) {
-            update();
-        }
-    }
-
-    private void update() {
-        Log.d(TAG, "update");
-        if (this.getActivity() == null)
+    private void saveSettings(AlertDialog dialog) {
+        String newName = editServerName.getText().toString().trim();
+        String newHost = editHost.getText().toString().trim();
+        int newStreamPort = parsePort(editStreamPort);
+        int newControlPort = parsePort(editControlPort);
+        if (TextUtils.isEmpty(newName) || TextUtils.isEmpty(newHost) || newStreamPort < 1 || newStreamPort > 65535
+                || newControlPort < 1 || newControlPort > 65535) {
+            Toast.makeText(requireContext(), R.string.invalid_server_settings, Toast.LENGTH_SHORT).show();
             return;
+        }
+        if (listener != null) {
+            listener.onSettingsChanged(newName, newHost, newStreamPort, newControlPort);
+            listener.onAutoStartChanged(checkBoxAutoStart.isChecked());
+        }
+        dialog.dismiss();
+    }
 
+    private int parsePort(EditText editText) {
         try {
-            this.getActivity().runOnUiThread(new Runnable() {
-                @Override
-                public void run() {
-                    try {
-                        editHost.setText(host);
-                        editStreamPort.setText(Integer.toString(streamPort));
-                        editControlPort.setText(Integer.toString(controlPort));
-                        checkBoxAutoStart.setChecked(autoStart);
-                        for (int i = 0; i < spinnerAudioEngine.getCount(); ++i) {
-                            if (spinnerAudioEngine.getItemAtPosition(i).toString().equals(Settings.getInstance(getContext()).getAudioEngine())) {
-                                spinnerAudioEngine.setSelection(i);
-                                break;
-                            }
-                        }
-                        checkBoxResample.setChecked(Settings.getInstance(getContext()).doResample());
-                    } catch (Exception e) {
-                        e.printStackTrace();
-                    }
-                }
-            });
-        } catch (Exception e) {
-            e.printStackTrace();
+            return Integer.parseInt(editText.getText().toString().trim());
+        } catch (NumberFormatException e) {
+            return -1;
         }
     }
-
-    public void setHost(String host, int streamPort, int controlPort) {
-        this.host = host;
-        this.streamPort = streamPort;
-        this.controlPort = controlPort;
-        update();
-    }
-
-    public void setAutoStart(boolean autoStart) {
-        this.autoStart = autoStart;
-        update();
-    }
-
 
     public interface ServerDialogListener {
-        void onHostChanged(String host, int streamPort, int controlPort);
+        void onSettingsChanged(String serverName, String host, int streamPort, int controlPort);
 
         void onAutoStartChanged(boolean autoStart);
     }

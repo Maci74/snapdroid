@@ -1,64 +1,130 @@
-<?xml version="1.0" encoding="utf-8"?><!--
-  ~     This file is part of snapcast
-  ~     Copyright (C) 2014-2018  Johannes Pohl
-  ~
-  ~     This program is free software: you can redistribute it and/or modify
-  ~     it under the terms of the GNU General Public License as published by
-  ~     the Free Software Foundation, either version 3 of the License, or
-  ~     (at your option) any later version.
-  ~
-  ~     This program is distributed in the hope that it will be useful,
-  ~     but WITHOUT ANY WARRANTY; without even the implied warranty of
-  ~     MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
-  ~     GNU General Public License for more details.
-  ~
-  ~     You should have received a copy of the GNU General Public License
-  ~     along with this program.  If not, see <http://www.gnu.org/licenses/>.
-  -->
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  This file is part of snapcast.
+  Copyright (C) 2014-2018 Johannes Pohl
 
-<androidx.coordinatorlayout.widget.CoordinatorLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:app="http://schemas.android.com/apk/res-auto"
-    xmlns:tools="http://schemas.android.com/tools"
-    android:id="@+id/myCoordinatorLayout"
+  This program is free software: you can redistribute it and/or modify
+  it under the terms of the GNU General Public License as published by
+  the Free Software Foundation, either version 3 of the License, or
+  (at your option) any later version.
+
+  You should have received a copy of the GNU General Public License
+  along with this program. If not, see <http://www.gnu.org/licenses/>.
+-->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/main_screen"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:background="@color/kodim_background"
     android:fitsSystemWindows="true"
-    tools:context="de.badaix.snapcast.MainActivity">
+    android:paddingStart="24dp"
+    android:paddingTop="8dp"
+    android:paddingEnd="24dp"
+    android:paddingBottom="16dp">
 
-    <com.google.android.material.appbar.AppBarLayout
-        android:id="@+id/appbar"
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="56dp"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+
+        <TextView
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:text="@string/app_name"
+            android:textColor="@color/kodim_text_primary"
+            android:textSize="22sp"
+            android:textStyle="bold" />
+
+        <ImageButton
+            android:id="@+id/settings_button"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:background="@android:color/transparent"
+            android:contentDescription="@string/settings_button_description"
+            android:padding="12dp"
+            android:src="@drawable/kodim_settings" />
+    </LinearLayout>
+
+    <Space
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1" />
+
+    <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:theme="@style/AppTheme.AppBarOverlay">
-        <!-- android:paddingTop="@dimen/appbar_padding_top" -->
+        android:gravity="center"
+        android:orientation="horizontal">
 
-        <androidx.appcompat.widget.Toolbar
-            android:id="@+id/toolbar"
-            android:layout_width="match_parent"
-            android:layout_height="?attr/actionBarSize"
-            android:background="?attr/colorPrimary"
-            app:popupTheme="@style/AppTheme.PopupOverlay">
-            <!-- app:layout_scrollFlags="scroll|enterAlways" -->
+        <TextView
+            android:id="@+id/local_client_name"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:ellipsize="end"
+            android:gravity="center"
+            android:maxLines="1"
+            android:textColor="@color/kodim_text_primary"
+            android:textSize="18sp"
+            android:textStyle="normal" />
 
-        </androidx.appcompat.widget.Toolbar>
+        <ImageButton
+            android:id="@+id/rename_client_button"
+            android:layout_width="40dp"
+            android:layout_height="40dp"
+            android:background="@android:color/transparent"
+            android:contentDescription="@string/rename_button_description"
+            android:padding="10dp"
+            android:src="@drawable/kodim_edit"
+            android:visibility="gone" />
+    </LinearLayout>
 
-    </com.google.android.material.appbar.AppBarLayout>
-
-    <fragment
-        android:id="@+id/groupListFragment"
-        android:name="de.badaix.snapcast.GroupListFragment"
+    <Space
         android:layout_width="match_parent"
-        android:layout_height="match_parent"
-        android:layout_marginHorizontal="8dp"
-        android:layout_marginTop="?attr/actionBarSize"
-        tools:layout="@layout/fragment_group_list" />
+        android:layout_height="28dp" />
 
-    <Button
-        android:id="@+id/btnConnect"
-        android:layout_width="wrap_content"
+    <FrameLayout
+        android:id="@+id/mute_button"
+        android:layout_width="144dp"
+        android:layout_height="144dp"
+        android:layout_gravity="center_horizontal"
+        android:background="@drawable/mute_button_background"
+        android:clickable="true"
+        android:contentDescription="@string/mute_button_description"
+        android:focusable="true">
+
+        <ImageView
+            android:id="@+id/mute_icon"
+            android:layout_width="56dp"
+            android:layout_height="56dp"
+            android:layout_gravity="center"
+            android:contentDescription="@null"
+            android:src="@drawable/kodim_volume_off" />
+    </FrameLayout>
+
+    <TextView
+        android:id="@+id/audio_status"
+        android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_gravity="center_vertical|center_horizontal"
-        android:text="@string/connect" />
+        android:layout_marginTop="20dp"
+        android:gravity="center"
+        android:text="@string/audio_disconnected"
+        android:textColor="@color/kodim_text_secondary"
+        android:textSize="15sp" />
 
-</androidx.coordinatorlayout.widget.CoordinatorLayout>
+    <Space
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1" />
 
+    <TextView
+        android:id="@+id/server_name"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center"
+        android:textColor="@color/kodim_text_secondary"
+        android:textSize="14sp" />
+
+</LinearLayout>

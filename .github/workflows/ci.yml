@@ -28,13 +28,13 @@ jobs:
       run: JAVA_HOME=$JAVA_HOME_17_X64 ./gradlew build
 
     - name: Name debug APK
-      run: cp Snapcast/build/outputs/apk/debug/Snapcast-debug.apk Snapcast/build/outputs/apk/debug/KodiM-Audio-0.2.0-debug.apk
+      run: cp Snapcast/build/outputs/apk/debug/Snapcast-debug.apk Snapcast/build/outputs/apk/debug/KodiM-Audio-0.3.0-debug.apk
 
     - name: Archive debug APK
       uses: actions/upload-artifact@v4
       with:
-        name: KodiM-Audio-0.2.0-debug
-        path: Snapcast/build/outputs/apk/debug/KodiM-Audio-0.2.0-debug.apk
+        name: KodiM-Audio-0.3.0-debug
+        path: Snapcast/build/outputs/apk/debug/KodiM-Audio-0.3.0-debug.apk
         if-no-files-found: error
         retention-days: 14
 

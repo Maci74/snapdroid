@@ -111,6 +111,10 @@ public class Settings {
         return getString("host", "");
     }
 
+    public String getServerName() {
+        return getString("serverName", "KodiM");
+    }
+
     public int getStreamPort() {
         return getInt("streamPort", 1704);
     }
@@ -144,5 +148,9 @@ public class Settings {
         put("host", host);
         put("streamPort", streamPort);
         put("controlPort", controlPort);
+    }
+
+    public void setServerName(String serverName) {
+        put("serverName", serverName);
     }
 }

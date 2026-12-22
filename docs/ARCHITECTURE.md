@@ -1,8 +1,8 @@
-# KodiM Audio - Analisi architetturale 0.2.0
+# KodiM Audio - Analisi architetturale 0.3.0
 
 ## Ambito
 
-Analisi e personalizzazione del fork `Maci74/snapdroid` per KodiM Audio 0.2.0,
+Analisi e personalizzazione del fork `Maci74/snapdroid` per KodiM Audio 0.3.0,
 sviluppato da KodiM; il submodule Snapcast resta fissato alla versione `0.29.0`.
 Il package Android indipendente è `com.kodim.audio`; il namespace del codice
 sorgente resta `de.badaix.snapcast`. L'indirizzo del server di riferimento non
@@ -15,9 +15,9 @@ l'integrazione non richiede di rinominare o fondere i rispettivi progetti.
 ## Architettura attuale
 
 ```text
-MainActivity / GroupListFragment
+MainActivity
         |                         |
-        | controlli JSON-RPC      | start/stop e bind
+        | controllo JSON-RPC      | start/stop e bind
         v                         v
 RemoteControl -> TcpClient     SnapclientService
         |                         |
@@ -29,7 +29,7 @@ Snapserver JSON-RPC          libsnapclient.so
 
 | Area | Componenti | Responsabilità |
 | --- | --- | --- |
-| UI | `MainActivity`, `GroupListFragment`, `GroupItem`, `ClientItem` | Connessione al server, stato e controlli per gruppi/clienti. La schermata principale visualizza gruppi e relativi client; il menu avvia o arresta il player. |
+| UI | `MainActivity`, `ServerDialogFragment` | Schermata KodiM Audio con stato del solo client locale, pulsante mute e impostazioni server. Le vecchie classi UI per gruppi e client restano nel codice upstream ma non sono più presentate dalla schermata principale. |
 | Controllo server | `RemoteControl`, `TcpClient`, `JsonRPC`, `control/json/*` | Connessione TCP al servizio JSON-RPC Snapcast, parsing di notifiche e stato e invio di operazioni. La porta di controllo predefinita è la porta stream + 1. |
 | Player Android | `SnapclientService`, `BroadcastReceiver` | Avvia il player come servizio foreground, lega l'attività al servizio, gestisce notifica, wake lock e avvio automatico configurabile. |
 | Motore audio | submodule `Snapcast/src/main/cpp/snapcast`, `client/player/oboe_player.cpp`, `client/player/opensl_player.cpp` | Compila Snapclient nativo insieme ai decoder e ai componenti audio. Il player usa Oboe (AAudio quando disponibile, altrimenti OpenSL ES) oppure OpenSL ES selezionato esplicitamente. La sincronizzazione e il protocollo stream restano nel client Snapcast originale. |
@@ -55,28 +55,36 @@ la connessione di controllo TCP e richiede lo stato completo con
 
 `SnapclientService.getUniqueId()` genera e persiste un ID host con prefisso
 `com.kodim.audio:` e UUID casuale, passato al player con `--hostID`. Il prefisso
-separa l'identità Snapcast di KodiM Audio dagli UUID non prefissati generati
-dall'app originale; il server accetta `hostID` come stringa. Il nuovo
-`applicationId` crea inoltre uno spazio preferenze Android distinto. Nello
-stato server il modello `Client` legge l'id JSON come `id` (con `host.mac` come
-fallback per dati precedenti). Questo fornisce il criterio per riconoscere il
-client installato localmente confrontando l'ID persistito con `Client.getId()`.
-**L'app upstream non esegue attualmente tale confronto**: mostra i client di
-tutti i gruppi senza isolare quello del telefono.
+separa l'identità Snapcast di KodiM Audio dagli ID usati dall'app originale.
+Lo stato JSON-RPC contiene il campo `id`, esposto da `Client.getId()`;
+`MainActivity` confronta questo valore con l'ID persistito e mostra solo il
+client corrispondente, anche quando riceve aggiornamenti di gruppi o notifiche
+per altri client. Il service locale, la connessione JSON-RPC e il flag
+`Client.connected` devono risultare attivi perché la UI consideri il client
+connesso. L'`applicationId` distinto mantiene inoltre le preferenze Android
+separate dall'app Snapcast originale.
 
 ### Mute / unmute
 
-Il controllo per singolo client è già esposto dal protocollo JSON-RPC nativo:
+La schermata 0.3.0 usa esclusivamente le API JSON-RPC esistenti:
 `RemoteControl.setVolume(Client, percent, mute)` invia `Client.SetVolume` con
-la percentuale corrente e il flag `muted`. `ClientItem` usa questo percorso per
-il mute del singolo client. Il controllo mute principale oggi presente in
-`GroupItem` chiama invece `Group.SetMute` e interessa l'intero gruppo.
+la percentuale corrente e il nuovo flag mute, senza alterare il volume. Il
+comando viene inviato solo per il `Client` il cui ID coincide con l'ID host
+persistito. Le notifiche `Client.OnVolumeChanged` aggiornano lo stato mostrato
+anche quando il mute è stato cambiato da un controller esterno. La matita usa
+`RemoteControl.setName` / `Client.SetName`; il nome è conservato dal server
+Snapcast e l'identificativo locale non viene modificato. Non viene usato il
+mute globale di `AudioManager` né `Group.SetMute`.
 
-Per il futuro pulsante KodiM Audio il percorso appropriato è quindi individuare
-il `Client` locale nello stato ricevuto e usare `Client.SetVolume`, mantenendo
-la percentuale attuale e invertendo solo `muted`. Non serve cambiare il player
-né usare un mute globale di `AudioManager`: il mute desiderato appartiene alla
-configurazione del client Snapcast sul server.
+La UI distingue `Disconnected`, `Muted` e `Audio active`. Il pulsante è
+disabilitato quando il servizio Snapclient locale, la connessione di controllo
+o il client non risultano connessi; quindi non presenta lo stato audio come
+attivo offline. La schermata mostra solo il nome del client locale, la matita,
+il mute centrale e il nome configurabile del server. Host e porte sono visibili
+solo nella finestra impostazioni. Il nome server predefinito è `KodiM`; host,
+porte e nome restano nelle preferenze esistenti. La connessione JSON-RPC viene
+ritentata ogni 5 secondi dopo una disconnessione, mentre il service Snapclient
+mantiene la propria gestione della riconnessione e della riproduzione.
 
 ## Build e dipendenze
 
@@ -85,7 +93,8 @@ Configurazione rilevata:
 - Gradle wrapper `8.4`, Android Gradle Plugin `8.3.1`, Java source/target 17.
 - `compileSdk 35`, `targetSdk 35`, `minSdk 21`, Build Tools `35.0.0`,
   NDK `27.0.12077973`, CMake `3.22.1`.
-- `applicationId` `com.kodim.audio`, `versionName` `0.2.0`; il namespace
+- `applicationId` `com.kodim.audio`, `versionCode` `3000`, `versionName`
+  `0.3.0`; il namespace
   Java/Kotlin resta `de.badaix.snapcast` per limitare l'ambito della migrazione.
 - La build nativa usa il submodule Snapcast e produce `libsnapclient.so` per
   `armeabi-v7a`, `arm64-v8a`, `x86` e `x86_64`; il server e i test C++ sono
@@ -94,8 +103,8 @@ Configurazione rilevata:
   Vorbis. `Snapcast/libs/readme.txt` documenta gli AAR locali e il feed GitHub
   Packages. Il workflow `.github/workflows/ci.yml` scarica gli AAR della
   release `v0.29.0` e compila con Java 17. Ogni esecuzione archivia l'APK
-  `KodiM-Audio-0.2.0-debug.apk`, firmato automaticamente con la chiave
-  debug standard Android, come artifact Actions `KodiM-Audio-0.2.0-debug`
+  `KodiM-Audio-0.3.0-debug.apk`, firmato automaticamente con la chiave
+  debug standard Android, come artifact Actions `KodiM-Audio-0.3.0-debug`
   per 14 giorni.
 
 La verifica locale ha inizializzato correttamente il submodule al commit
@@ -125,6 +134,24 @@ separata da questo caso. Non è stata eseguita una prova su dispositivi o
 emulatori Android: compatibilità runtime e comportamento dei vari backend
 audio richiedono verifica pratica.
 
+## Firma debug e aggiornamento da 0.2.0
+
+La build debug viene firmata dalla chiave debug standard Android generata
+nell'ambiente GitHub Actions. La chiave privata non è persistita nel repository
+né nel workflow: runner effimeri possono quindi generare certificati diversi
+tra una build 0.2.0 e una 0.3.0. L'artifact Actions 0.2.0 disponibile è firmato
+dal certificato debug SHA-256
+`23:D3:52:85:E9:F4:AA:9D:C8:79:38:50:98:53:AC:22:07:01:D6:DB:FE:CE:A3:49:84:3F:C5:EE:DB:46:0A:C1`.
+Android consente l'aggiornamento in-place solo
+se i certificati coincidono; il `versionCode` 3000 è superiore al precedente,
+ma non risolve un conflitto di firma. Senza la chiave privata usata per il
+pacchetto 0.2.0 non è possibile garantire l'aggiornamento né ripristinare quella
+firma. In caso di certificati diversi, occorre disinstallare 0.2.0 prima di
+installare 0.3.0; la disinstallazione elimina le preferenze locali. Verificare
+il certificato dell'APK effettivamente distribuito prima di affermare la
+compatibilità tra le due versioni. Per aggiornamenti successivi affidabili
+serve conservare una chiave privata in modo sicuro in GitHub Actions Secrets.
+
 ## Implicazioni per KodiM Audio e compatibilità upstream
 
 - Conservare `SnapclientService`, il submodule Snapcast e i backend Oboe /
@@ -135,7 +162,7 @@ audio richiedono verifica pratica.
 - Riutilizzare JSON-RPC Snapcast e il suo stato client; nessuna nuova
   dipendenza o API non nativa è necessaria per il mute.
 - Risolvere esplicitamente il client locale tramite `hostID`/id server prima
-  di inviare comandi, evitando `Group.SetMute`.
+  di inviare mute, rinomina o aggiornamenti di stato, evitando `Group.SetMute`.
 - Limitare le modifiche future alla UI e al controllo del client, mantenendo
   versione, API e submodule allineati all'upstream; verificare le modifiche con
   il workflow CI esistente.

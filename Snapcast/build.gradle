@@ -7,8 +7,8 @@ android {
         applicationId "com.kodim.audio"
         minSdkVersion 21
         targetSdkVersion 35
-        versionCode 2900
-        versionName '0.2.0'
+        versionCode 3000
+        versionName '0.3.0'
         multiDexEnabled true
         vectorDrawables.useSupportLibrary = true
         externalNativeBuild {
