@@ -1,11 +1,16 @@
-# CasaCandy Audio - Analisi architetturale 0.1.0
+# KodiM Audio - Analisi architetturale 0.2.0
 
 ## Ambito
 
-Analisi e personalizzazione del fork `Maci74/snapdroid` per CasaCandy Audio
-0.2.0; il submodule Snapcast resta fissato alla versione `0.29.0`. Il package
-Android indipendente è `com.kodim.audio`; il namespace del codice sorgente
-resta `de.badaix.snapcast`. L'indirizzo del server di riferimento non è incluso.
+Analisi e personalizzazione del fork `Maci74/snapdroid` per KodiM Audio 0.2.0,
+sviluppato da KodiM; il submodule Snapcast resta fissato alla versione `0.29.0`.
+Il package Android indipendente è `com.kodim.audio`; il namespace del codice
+sorgente resta `de.badaix.snapcast`. L'indirizzo del server di riferimento non
+è incluso.
+
+KodiM Audio gestisce la riproduzione multimediale Snapcast; CasaCandy gestisce
+la domotica. I due ecosistemi sono indipendenti ma interoperabili e
+l'integrazione non richiede di rinominare o fondere i rispettivi progetti.
 
 ## Architettura attuale
 
@@ -50,7 +55,7 @@ la connessione di controllo TCP e richiede lo stato completo con
 
 `SnapclientService.getUniqueId()` genera e persiste un ID host con prefisso
 `com.kodim.audio:` e UUID casuale, passato al player con `--hostID`. Il prefisso
-separa l'identità Snapcast di CasaCandy dagli UUID non prefissati generati
+separa l'identità Snapcast di KodiM Audio dagli UUID non prefissati generati
 dall'app originale; il server accetta `hostID` come stringa. Il nuovo
 `applicationId` crea inoltre uno spazio preferenze Android distinto. Nello
 stato server il modello `Client` legge l'id JSON come `id` (con `host.mac` come
@@ -67,7 +72,7 @@ la percentuale corrente e il flag `muted`. `ClientItem` usa questo percorso per
 il mute del singolo client. Il controllo mute principale oggi presente in
 `GroupItem` chiama invece `Group.SetMute` e interessa l'intero gruppo.
 
-Per il futuro pulsante CasaCandy il percorso appropriato è quindi individuare
+Per il futuro pulsante KodiM Audio il percorso appropriato è quindi individuare
 il `Client` locale nello stato ricevuto e usare `Client.SetVolume`, mantenendo
 la percentuale attuale e invertendo solo `muted`. Non serve cambiare il player
 né usare un mute globale di `AudioManager`: il mute desiderato appartiene alla
@@ -89,8 +94,8 @@ Configurazione rilevata:
   Vorbis. `Snapcast/libs/readme.txt` documenta gli AAR locali e il feed GitHub
   Packages. Il workflow `.github/workflows/ci.yml` scarica gli AAR della
   release `v0.29.0` e compila con Java 17. Ogni esecuzione archivia l'APK
-  `CasaCandy-Audio-0.2.0-debug.apk`, firmato automaticamente con la chiave
-  debug standard Android, come artifact Actions `CasaCandy-Audio-0.2.0-debug`
+  `KodiM-Audio-0.2.0-debug.apk`, firmato automaticamente con la chiave
+  debug standard Android, come artifact Actions `KodiM-Audio-0.2.0-debug`
   per 14 giorni.
 
 La verifica locale ha inizializzato correttamente il submodule al commit
@@ -120,7 +125,7 @@ separata da questo caso. Non è stata eseguita una prova su dispositivi o
 emulatori Android: compatibilità runtime e comportamento dei vari backend
 audio richiedono verifica pratica.
 
-## Implicazioni per CasaCandy e compatibilità upstream
+## Implicazioni per KodiM Audio e compatibilità upstream
 
 - Conservare `SnapclientService`, il submodule Snapcast e i backend Oboe /
   OpenSL ES, senza sostituire il trasporto stream o la sincronizzazione.

@@ -1,5 +1,5 @@
 <resources>
-    <string name="app_name">CasaCandy Audio</string>
+    <string name="app_name">KodiM Audio</string>
     <string name="ticker_text">Snapclient 開始しました</string>
     <string name="notification_title">Snapclient</string>
     <string name="notification_text">Snapclient は実行中です…</string>
