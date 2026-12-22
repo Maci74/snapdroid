@@ -66,13 +66,6 @@ public class MainActivity extends AppCompatActivity implements RemoteControl.Rem
     private static final long RECONNECT_DELAY_MS = 5000;
 
     private final Handler mainHandler = new Handler(Looper.getMainLooper());
-    private final Runnable reconnectRunnable = () -> {
-        if (!activityStarted || TextUtils.isEmpty(host)) {
-            return;
-        }
-        startRemoteControl();
-        ensureSnapclientRunning();
-    };
 
     private String host = "";
     private String serverName = "KodiM";
@@ -87,6 +80,13 @@ public class MainActivity extends AppCompatActivity implements RemoteControl.Rem
     private boolean activityStarted;
     private boolean serviceStartRequested;
     private boolean remoteConnectRequested;
+    private final Runnable reconnectRunnable = () -> {
+        if (!activityStarted || TextUtils.isEmpty(host)) {
+            return;
+        }
+        startRemoteControl();
+        ensureSnapclientRunning();
+    };
 
     private TextView clientNameView;
     private ImageButton renameButton;
