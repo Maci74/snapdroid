@@ -112,9 +112,9 @@ La verifica locale ha inizializzato correttamente il submodule al commit
 raggiunto la compilazione: l'ambiente dispone di Java 27 (class file major
 version 71), non supportato da Gradle 8.4/Groovy del progetto. L'errore è
 quindi un limite dell'ambiente di verifica, non un esito di compilazione del
-codice. Il workflow CI, che seleziona Java 17 e recupera gli AAR, è il percorso
-previsto per confermare la build completa; fino al suo completamento la
-compilabilità non è considerata verificata.
+codice. Il workflow GitHub Actions sul commit 0.3.0 ha invece completato con
+successo la build con Java 17, recuperato gli AAR e caricato l'artifact
+`KodiM-Audio-0.3.0-debug`.
 
 ## Compatibilità Android
 
@@ -139,18 +139,18 @@ audio richiedono verifica pratica.
 La build debug viene firmata dalla chiave debug standard Android generata
 nell'ambiente GitHub Actions. La chiave privata non è persistita nel repository
 né nel workflow: runner effimeri possono quindi generare certificati diversi
-tra una build 0.2.0 e una 0.3.0. L'artifact Actions 0.2.0 disponibile è firmato
-dal certificato debug SHA-256
-`23:D3:52:85:E9:F4:AA:9D:C8:79:38:50:98:53:AC:22:07:01:D6:DB:FE:CE:A3:49:84:3F:C5:EE:DB:46:0A:C1`.
-Android consente l'aggiornamento in-place solo
-se i certificati coincidono; il `versionCode` 3000 è superiore al precedente,
-ma non risolve un conflitto di firma. Senza la chiave privata usata per il
-pacchetto 0.2.0 non è possibile garantire l'aggiornamento né ripristinare quella
-firma. In caso di certificati diversi, occorre disinstallare 0.2.0 prima di
-installare 0.3.0; la disinstallazione elimina le preferenze locali. Verificare
-il certificato dell'APK effettivamente distribuito prima di affermare la
-compatibilità tra le due versioni. Per aggiornamenti successivi affidabili
-serve conservare una chiave privata in modo sicuro in GitHub Actions Secrets.
+Runner effimeri hanno generato certificati diversi tra gli artifact 0.2.0 e
+0.3.0. Il certificato debug SHA-256 dell'APK 0.2.0 è
+`23:D3:52:85:E9:F4:AA:9D:C8:79:38:50:98:53:AC:22:07:01:D6:DB:FE:CE:A3:49:84:3F:C5:EE:DB:46:0A:C1`;
+quello dell'APK 0.3.0 è
+`2C:D0:00:E5:35:E1:68:FB:24:F1:83:93:35:9B:B4:4A:1A:46:0F:47:DB:36:F5:CB:87:F3:E5:20:4C:09:2D:0B`.
+Le firme non sono compatibili: Android non consente l'aggiornamento in-place
+da 0.2.0 a 0.3.0. Il `versionCode` 3000 è superiore al precedente, ma non
+risolve il conflitto. Non essendo disponibile la chiave privata 0.2.0, occorre
+disinstallare la versione precedente prima di installare la 0.3.0; la
+disinstallazione elimina le preferenze locali. Per aggiornamenti successivi
+affidabili serve conservare una chiave privata in modo sicuro in GitHub Actions
+Secrets.
 
 ## Implicazioni per KodiM Audio e compatibilità upstream
 
