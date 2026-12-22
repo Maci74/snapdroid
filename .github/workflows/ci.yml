@@ -27,6 +27,14 @@ jobs:
     - name: Build the app
       run: JAVA_HOME=$JAVA_HOME_17_X64 ./gradlew build
 
+    - name: Archive debug APK
+      uses: actions/upload-artifact@v4
+      with:
+        name: snapdroid-debug-${{ github.sha }}
+        path: Snapcast/build/outputs/apk/debug/Snapcast-debug.apk
+        if-no-files-found: error
+        retention-days: 14
+
     - name: rename apk
       run: mv /home/runner/work/snapdroid/snapdroid/Snapcast/build/outputs/apk/release/Snapcast-release-unsigned.apk /home/runner/work/snapdroid/snapdroid/Snapcast/build/outputs/apk/release/Snapcast.apk 
 

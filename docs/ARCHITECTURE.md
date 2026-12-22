@@ -84,7 +84,9 @@ Configurazione rilevata:
 - Le dipendenze native sono Oboe, Boost, FLAC, Ogg, Opus, soxr, Tremor e
   Vorbis. `Snapcast/libs/readme.txt` documenta gli AAR locali e il feed GitHub
   Packages. Il workflow `.github/workflows/ci.yml` scarica gli AAR della
-  release `v0.29.0` e compila con Java 17.
+  release `v0.29.0` e compila con Java 17. Ogni esecuzione archivia anche
+  l'APK debug, firmato automaticamente con la chiave debug standard Android,
+  come artifact Actions `snapdroid-debug-<commit>` per 14 giorni.
 
 La verifica locale ha inizializzato correttamente il submodule al commit
 `208066e5bb3f77482a62301283a8075912a7e22c`, ma `./gradlew build` non ha
